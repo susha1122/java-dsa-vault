@@ -1,0 +1,34 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  fullName     String     @map("full_name")
+  nickname     String     @map("nickname")
+  email        String     @unique
+  passwordHash String?    @map("password_hash")
+  googleId     String?    @unique @map("google_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  workspace    Workspace?
+
+  @@map("users")
+}
+
+model Workspace {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @map("user_id") @db.Uuid
+  topics       Json
+  activeNodeId String   @map("active_node_id")
+  sidebarOpen  Boolean  @default(true) @map("sidebar_open")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_workspaces")
+}

@@ -1,0 +1,15 @@
+{
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "dsa database",
+            "database": "java_dsa_tracker",
+            "password": "1234",
+            "username": "postgres"
+        }
+    ]
+}
