@@ -6,6 +6,7 @@ package-lock.json
 dist/
 client/dist/
 server/dist/
+server/src/generated/
 *.tsbuildinfo
 
 # Environment & secrets

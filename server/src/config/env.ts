@@ -1,23 +1,45 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+function stripQuotes(val: string | undefined): string {
+  if (!val) return '';
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function optionalUrl(val: string | undefined): string {
-  return val ? val.trim().replace(/\/+$/, '') : '';
+  return stripQuotes(val).replace(/\/+$/, '');
 }
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  DATABASE_URL: z
+    .string()
+    .transform(stripQuotes)
+    .pipe(z.string().min(1, 'DATABASE_URL is required')),
   JWT_SECRET: z
     .string()
-    .min(16, 'JWT_SECRET must be at least 16 characters long'),
+    .transform(stripQuotes)
+    .pipe(z.string().min(16, 'JWT_SECRET must be at least 16 characters long')),
   CLIENT_URL: z
     .string()
     .optional()
     .transform(optionalUrl),
-  GOOGLE_CLIENT_ID: z.string().optional().default(''),
-  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .optional()
+    .transform((v) => stripQuotes(v)),
+  GOOGLE_CLIENT_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => stripQuotes(v)),
   GOOGLE_REDIRECT_URI: z
     .string()
     .optional()

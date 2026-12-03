@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma/index.js';
 
 export const DEFAULT_ACTIVE_NODE_ID = 'file-arrays-learning';
 
