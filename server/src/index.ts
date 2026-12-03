@@ -25,15 +25,23 @@ const allowedOrigins = new Set<string>(
 );
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error('Not allowed by CORS'));
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const origin = req.header('Origin');
+    if (!origin) {
+      callback(null, { origin: false });
+      return;
+    }
+
+    const host = req.header('x-forwarded-host') || req.header('host');
+    const proto = req.header('x-forwarded-proto') || 'https';
+    const isSameHost = Boolean(host && origin === `${proto}://${host}`);
+
+    if (isSameHost || allowedOrigins.has(origin)) {
+      callback(null, { origin: true, credentials: true });
+      return;
+    }
+
+    callback(new Error('Not allowed by CORS'));
   })
 );
 
