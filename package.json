@@ -2,6 +2,9 @@
   "name": "java-dsa-vault",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "workspaces": [
     "client",
     "server"
